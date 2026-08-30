@@ -2,22 +2,12 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Calendar,
   Clock,
   Sparkles,
   DollarSign,
-  TrendingDown,
-  TrendingUp,
   Package,
-  Layers,
-  Building,
-  MapPin,
-  CheckCircle2,
   AlertOctagon,
-  Percent,
   Sliders,
-  RefreshCw,
-  ShoppingBag
 } from 'lucide-react';
 import {
   AreaChart,
@@ -27,14 +17,12 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar
 } from 'recharts';
 import { useInventory } from '../context/InventoryContext';
 import { RiskBadge } from '../components/common/RiskBadge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Slider } from '../ui/slider';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
 
 export const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -85,7 +73,6 @@ export const ProductDetail: React.FC = () => {
   ];
 
   // What-if calculation:
-  // Assuming each +10% markdown stimulates +25% sales demand velocity
   const simulatedElasticityDemand = prediction.predictedDailyDemand * (1 + (simDiscount / 10) * 0.25);
   const simulatedExpectedSales = Math.round(simulatedElasticityDemand * Math.max(0, risk.daysRemaining));
   const simulatedLeftover = Math.max(0, product.quantity - simulatedExpectedSales);

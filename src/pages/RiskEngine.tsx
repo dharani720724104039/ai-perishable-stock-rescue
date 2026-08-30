@@ -2,21 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldAlert,
-  Sparkles,
-  TrendingDown,
-  ArrowRight,
-  Filter,
-  CheckCircle2,
-  DollarSign,
-  AlertTriangle,
   Zap,
-  Info
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { RiskBadge } from '../components/common/RiskBadge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { RiskLevel } from '../types/inventory';
+import { Button } from '@/components/ui/button';
 
 export const RiskEngine: React.FC = () => {
   const navigate = useNavigate();

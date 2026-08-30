@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Code2,
-  Server,
-  Database,
-  Terminal,
   Copy,
   Check,
-  Cpu,
   Layers,
   FileCode
 } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { showSuccess } from '../utils/toast';
 
 const FASTAPI_CODE = `# ==============================================================================

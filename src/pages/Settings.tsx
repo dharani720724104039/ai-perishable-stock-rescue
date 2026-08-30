@@ -1,19 +1,15 @@
 import React, { useState } from 'react';
 import {
-  SlidersHorizontal,
   Store,
   ShieldAlert,
   HeartHandshake,
-  Percent,
-  DollarSign,
   Save,
   RefreshCw
 } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Switch } from '../ui/switch';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const Settings: React.FC = () => {
   const { settings, updateSettings, resetToDemoData } = useInventory();

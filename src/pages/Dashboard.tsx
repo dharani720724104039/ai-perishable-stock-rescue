@@ -10,8 +10,6 @@ import {
   Sparkles,
   ArrowRight,
   Clock,
-  CheckCircle2,
-  Calendar,
   Layers
 } from 'lucide-react';
 import {
@@ -24,17 +22,16 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
-  Legend
+  Cell
 } from 'recharts';
 import { useInventory } from '../context/InventoryContext';
 import { RiskBadge } from '../components/common/RiskBadge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { products, allRiskAnalyses, rescuedItems, executeRescueAction, settings } = useInventory();
+  const { products, allRiskAnalyses, rescuedItems, executeRescueAction } = useInventory();
 
   // Metrics computation
   const totalProductsCount = products.length;
@@ -51,115 +48,6 @@ export const Dashboard: React.FC = () => {
   const estimatedWasteUnits = allRiskAnalyses.reduce((acc, r) => acc + r.expectedLeftover, 0);
   const potentialTotalLoss = allRiskAnalyses.reduce((acc, r) => acc + r.potentialLoss, 0);
   const potentialSavings = allRiskAnalyses.reduce((acc, r) => acc + r.potentialSavingsWithRescue, 0);
-
-  // Total already rescued historical
-  const historicalRescuedValue = rescuedItems.reduce((acc, r) => acc + r.financialSaved, 0);
-  const historicalRescuedUnits = rescuedItems.reduce((acc, r) => acc + r.quantityRescued, 0);
-
-  // Chart 1: Products Expiring in Next 7 Days
-  const next7DaysData = [0, 1, 2, 3, 4, 5, 6, 7].map(dayOffset => {
-    const d = new Date();
-    d.setDate(d.getDate() + dayOffset);
-    const dateStr = d.toISOString().split('T')[0];
-    const dayLabel = dayOffset === 0 ? 'Today' : dayOffset === 1 ? 'Tomorrow' : `+${dayOffset}d`;
-
-    const matchingAnalyses = allRiskAnalyses.filter(r => r.daysRemaining === dayOffset);
-    const stockExpiring = matchingAnalyses.reduce((acc, r) => {
-      const p = products.find(prod => prod.id === r.productId);
-      return acc + (p?.quantity || 0);
-    }, 0);
-    const valueExpiring = matchingAnalyses.reduce((acc, r) => r.potentialLoss + acc, 0);
-
-    return {
-      day: dayLabel,
-      date: dateStr,
-      items: matchingAnalyses.length,
-      stockExpiring,
-      valueExpiring: Math.round(valueExpiring),
-    };
-  });
-
-  // Chart 2: Category Breakdown
-  const categoryMap: Record<string, { count: number; stock: number; loss: number }> = {};
-  products.forEach(p => {
-    const risk = allRiskAnalyses.find(r => r.productId === p.id);
-    if (!categoryMap[p.category]) {
-      categoryMap[p.category] = { count: 0, stock: 0, loss: 0 };
-    }
-    categoryMap[p.category].count += 1;
-    categoryMap[p.category].stock += p.quantity;
-    categoryMap[p.category].loss += risk?.potentialLoss || 0;
-  });
-
-  const categoryChartData = Object.keys(categoryMap).map(cat => ({
-    name: cat,
-    stock: categoryMap[cat].stock,
-    loss: Math.round(categoryMap[cat].loss),
-  }));
-
-  // Chart 3: Risk Distribution
-  const riskPieData = [
-    { name: 'Critical', value: criticalItems.length, color: '#ef4444' },
-    { name: 'High Risk', value: highItems.length, color: '#f59e0b' },
-    { name: 'Medium Risk', value: mediumItems.length, color: '#eab308' },
-    { name: 'Healthy<dyad-write path="src/pages/Dashboard.tsx" description="Executive summary dashboard with real-time risk gauges, expiring radar, categories, and AI quick actions">
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Boxes,
-  ShieldAlert,
-  AlertTriangle,
-  Flame,
-  DollarSign,
-  TrendingUp,
-  Sparkles,
-  ArrowRight,
-  Clock,
-  CheckCircle2,
-  Calendar,
-  Layers
-} from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend
-} from 'recharts';
-import { useInventory } from '../context/InventoryContext';
-import { RiskBadge } from '../components/common/RiskBadge';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-
-export const Dashboard: React.FC = () => {
-  const navigate = useNavigate();
-  const { products, allRiskAnalyses, rescuedItems, executeRescueAction, settings } = useInventory();
-
-  // Metrics computation
-  const totalProductsCount = products.length;
-  const totalStockUnits = products.reduce((acc, p) => acc + p.quantity, 0);
-  
-  const criticalItems = allRiskAnalyses.filter(r => r.riskLevel === 'CRITICAL');
-  const highItems = allRiskAnalyses.filter(r => r.riskLevel === 'HIGH');
-  const mediumItems = allRiskAnalyses.filter(r => r.riskLevel === 'MEDIUM');
-  const lowItems = allRiskAnalyses.filter(r => r.riskLevel === 'LOW');
-
-  const totalAtRiskCount = criticalItems.length + highItems.length;
-  
-  // Total expected leftover units across all products
-  const estimatedWasteUnits = allRiskAnalyses.reduce((acc, r) => acc + r.expectedLeftover, 0);
-  const potentialTotalLoss = allRiskAnalyses.reduce((acc, r) => acc + r.potentialLoss, 0);
-  const potentialSavings = allRiskAnalyses.reduce((acc, r) => acc + r.potentialSavingsWithRescue, 0);
-
-  // Total already rescued historical
-  const historicalRescuedValue = rescuedItems.reduce((acc, r) => acc + r.financialSaved, 0);
-  const historicalRescuedUnits = rescuedItems.reduce((acc, r) => acc + r.quantityRescued, 0);
 
   // Chart 1: Products Expiring in Next 7 Days
   const next7DaysData = [0, 1, 2, 3, 4, 5, 6, 7].map(dayOffset => {
@@ -210,7 +98,7 @@ export const Dashboard: React.FC = () => {
     { name: 'Healthy / Low', value: lowItems.length, color: '#10b981' },
   ].filter(d => d.value > 0);
 
-  // Top 4 critical action items needing immediate store manager action
+  // Top 4 critical action items
   const topActionItems = allRiskAnalyses
     .filter(r => r.riskLevel === 'CRITICAL' || r.riskLevel === 'HIGH')
     .sort((a, b) => b.riskScore - a.riskScore)

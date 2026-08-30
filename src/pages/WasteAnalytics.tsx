@@ -1,19 +1,13 @@
 import React, { useState } from 'react';
 import {
-  TrendingDown,
-  TrendingUp,
   DollarSign,
   Leaf,
   ShieldCheck,
-  Calendar,
-  Layers,
   HeartHandshake
 } from 'lucide-react';
 import {
   AreaChart,
   Area,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -24,11 +18,11 @@ import {
   Cell
 } from 'recharts';
 import { useInventory } from '../context/InventoryContext';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Button } from '../ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export const WasteAnalytics: React.FC = () => {
-  const { rescuedItems, allRiskAnalyses, settings } = useInventory();
+  const { rescuedItems, settings } = useInventory();
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
 
   // Aggregations
