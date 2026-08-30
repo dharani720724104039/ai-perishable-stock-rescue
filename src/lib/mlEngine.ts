@@ -20,86 +20,6 @@ export function calculateDemandPrediction(
       predictedDailyDemand: Number(baseDemand.toFixed(1)),
       trendSlope: 0,
       r2Score: 0.65,
-      confidenceInterval: [Math.max(0, baseDemand * 0.8), baseDemand * 1.2],
-      modelType: 'Weighted Moving Average',
-      forecastDays: 7,
-      predictionDate: new Date().toISOString(),
-    };
-  }
-
-  // Linear Regression: X = day index (0, 1, 2, ...), Y = quantitySold
-  const n = productSales.length;
-  let sumX = 0;
-  let sumY = 0;
-  let sumXY = 0;
-  let sumXX = 0;
-  let sumYY = 0;
-
-  productSales.forEach((sale, i) => {
-    const x = i;
-    const y = sale.quantitySold;
-    sumX += x;
-    sumY += y;
-    sumXY += x * y;
-    sumXX += x * x;
-    sumYY += y * y;
-  });
-
-  const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX || 1);
-  const intercept = (sumY - slope * sumX) / n;
-
-  // Calculate R² (Coefficient of Determination)
-  const meanY = sumY / n;
-  let ssTotal = 0;
-  let ssRes = 0;
-  productSales.forEach((sale, i) => {
-    const y = sale.quantitySold;
-    const yPred = intercept + slope * i;
-    ssTotal += Math.pow(y - meanY, 2);
-    ssRes += Math.pow(y - yPred, 2);
-  });
-
-  const rawR2 = ssTotal > 0 ? 1 - ssRes / ssTotal : 0.75;
-  const r2Score = Math.max(0.45, Math.min(0.98, Number(rawR2.toFixed(2))));
-
-  // Project next 1-3 days average demand
-  const nextDay = n;
-  const projectedImmediate = intercept + slope * nextDay;
-  
-  // Weight recent sales higher
-  const recentSales = productSales.slice(-5);
-  const recentAvg = recentSales.reduce((acc, s) => acc + s.quantitySold, 0) / recentSales.length;
-  
-  const weightedPredictedDemand = Math.max(
-    0.5,
-    Number(((projectedImmediate * 0.4) + (recentAvg * 0.4) + (product.avgDailySales * 0.2)).toFixed(1))
-  );
-
-  const varianceMargin = weightedPredictedDemand * (1 - r2Score * 0.4);
-  const lower = Math.max(0, Number((weightedPredictedDemand - varianceMargin).toFixed(1)));
-  const upper = Number((weightedPredictedDemand +<dyad-write path="src/lib/mlEngine.ts" description="Implement Linear Regression and Demand Prediction engine in TypeScript">
-import { Product, SaleRecord, MLPrediction, RiskAnalysis, RiskLevel, RescueActionType } from '../types/inventory';
-
-/**
- * Perform Simple Ordinary Least Squares (OLS) Linear Regression
- * on historical sales time-series to determine demand velocity & slope.
- */
-export function calculateDemandPrediction(
-  product: Product,
-  salesHistory: SaleRecord[]
-): MLPrediction {
-  const productSales = salesHistory
-    .filter(s => s.productId === product.id)
-    .sort((a, b) => new Date(a.saleDate).getTime() - new Date(b.saleDate).getTime());
-
-  if (productSales.length < 3) {
-    // Fallback heuristic if insufficient sales history
-    const baseDemand = product.avgDailySales || Math.max(1, Math.round(product.quantity / 7));
-    return {
-      productId: product.id,
-      predictedDailyDemand: Number(baseDemand.toFixed(1)),
-      trendSlope: 0,
-      r2Score: 0.65,
       confidenceInterval: [Math.max(0, Number((baseDemand * 0.8).toFixed(1))), Number((baseDemand * 1.2).toFixed(1))],
       modelType: 'Weighted Moving Average',
       forecastDays: 7,
@@ -204,15 +124,10 @@ export function computeRiskAnalysis(
   // Leftover stock that will expire unsold
   const expectedLeftover = Math.max(0, product.quantity - expectedSalesBeforeExpiry);
   
-  // Financial loss potential (at cost price, or unit price if not specified)
-  const cost = product.costPrice || (product.unitPrice * 0.7);
+  // Financial loss potential
   const potentialLoss = Number((expectedLeftover * product.unitPrice).toFixed(2));
 
   // Risk scoring formula (0 to 100):
-  // Considers:
-  // 1. Ratio of unsold stock to total stock
-  // 2. Proximity to expiry (urgency)
-  // 3. Absolute financial value at stake
   let riskScore = 0;
 
   if (isExpired) {
