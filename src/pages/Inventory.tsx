@@ -21,10 +21,10 @@ import {
 import { useInventory } from '../context/InventoryContext';
 import { Product, Category, StorageType, RiskLevel } from '../types/inventory';
 import { RiskBadge } from '../components/common/RiskBadge';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
-import { Card, CardContent } from '../ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Card, CardContent } from '@/components/ui/card';
 
 const CATEGORIES: Category[] = [
   'Dairy',
